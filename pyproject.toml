@@ -7,7 +7,13 @@ authors = [
     { name = "mdwasifulkabir", email = "wasifulkabir9016@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.4",
+    "psycopg>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+]
 
 [project.scripts]
 expense-tracker-api = "expense_tracker_api:main"
@@ -15,3 +21,9 @@ expense-tracker-api = "expense_tracker_api:main"
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
