@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import Enum
 
-from sqlalchemy import ForeignKey, DateTime, String, func, UniqueConstraint
+from sqlalchemy import ForeignKey, DateTime, Date, String, func, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from expense_tracker_api.database.base import Base
@@ -38,7 +38,19 @@ class Category(Base):
     UniqueConstraint("name", "user_id", "uq_category_name_user")
   )
 
-  id: Mapped[int] = mapped_column(primary_key = True)
-  name: Mapped[str] = mapped_column(unique = True)
+  id: Mapped[int] = mapped_column(primary_key=True)
+  name: Mapped[str] = mapped_column(unique=True)
   type: Mapped[TransactionType] = mapped_column(default=TransactionType.EXPENSE)
   user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+
+class Transactions(Base):
+  __tablename__ = "transactions"
+
+  id: Mapped[str] = mapped_column(primary_key=True)
+  amount: Mapped[int]
+  desc: Mapped[str]
+  type: Mapped[TransactionType] = mapped_column(default=TransactionType.EXPENSE)
+  date: Mapped[date] = mapped_column(
+    Date,
+    server_default=func.current_date()
+  )
