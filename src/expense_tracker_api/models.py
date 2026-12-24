@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from enum import Enum
 
-from sqlalchemy import ForeignKey, DateTime, Date, String, func, UniqueConstraint
+from sqlalchemy import ForeignKey, DateTime, Date, String, func, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from expense_tracker_api.database.base import Base
@@ -54,3 +54,19 @@ class Transactions(Base):
     Date,
     server_default=func.current_date()
   )
+
+class Budget(Base):
+  __tablename__ = "budgets"
+
+  __table_args__ = (
+    CheckConstraint("month >= 1 AND month <= 12", name="check_valid_month")
+    CheckConstraint("year >= 2000 AND year <= 2100", name="check_valid_year")
+  )
+
+  id: Mapped[int] = mapped_column(primary_key=True)
+  amount: Mapped[int]
+  month: Mapped[int]
+  year: Mapped[int]
+
+  user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+  category_id: Mapped[int] = mapped_column(ForeignKey("category.id"), nullable=False)
