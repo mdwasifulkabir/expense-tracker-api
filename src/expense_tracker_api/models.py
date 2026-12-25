@@ -1,7 +1,8 @@
 from datetime import date, datetime
 from enum import Enum
+from decimal import Decimal
 
-from sqlalchemy import ForeignKey, DateTime, Date, String, func, UniqueConstraint, CheckConstraint
+from sqlalchemy import ForeignKey, DateTime, Date, String, func, UniqueConstraint, CheckConstraint, Numeric
 from sqlalchemy.orm import Mapped, mapped_column
 
 from expense_tracker_api.database.base import Base
@@ -35,31 +36,34 @@ class Category(Base):
 
   #To prevent duplicate category name for one user
   __table_args__ = ( 
-    UniqueConstraint("name", "user_id", "uq_category_name_user")
+    UniqueConstraint("name", "user_id", name="uq_category_name_user")
   )
 
   id: Mapped[int] = mapped_column(primary_key=True)
-  name: Mapped[str] = mapped_column(unique=True)
+  name: Mapped[str] = mapped_column()
   type: Mapped[TransactionType] = mapped_column(default=TransactionType.EXPENSE)
   user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
 
 class Transactions(Base):
   __tablename__ = "transactions"
 
-  id: Mapped[str] = mapped_column(primary_key=True)
-  amount: Mapped[int]
-  desc: Mapped[str]
+  id: Mapped[int] = mapped_column(primary_key=True)
+  amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+  description: Mapped[str]
   type: Mapped[TransactionType] = mapped_column(default=TransactionType.EXPENSE)
   date: Mapped[date] = mapped_column(
     Date,
     server_default=func.current_date()
   )
 
+  user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+  category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"), nullable=False)
+
 class Budget(Base):
   __tablename__ = "budgets"
 
   __table_args__ = (
-    CheckConstraint("month >= 1 AND month <= 12", name="check_valid_month")
+    CheckConstraint("month >= 1 AND month <= 12", name="check_valid_month"),
     CheckConstraint("year >= 2000 AND year <= 2100", name="check_valid_year")
   )
 
