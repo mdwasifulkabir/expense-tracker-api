@@ -2,7 +2,15 @@ from datetime import date, datetime
 from enum import Enum
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, DateTime, Date, String, func, UniqueConstraint, CheckConstraint, Numeric
+from sqlalchemy import (
+  ForeignKey, 
+  DateTime, 
+  Date, 
+  String, 
+  func, 
+  UniqueConstraint, 
+  CheckConstraint, 
+  Numeric)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from expense_tracker_api.database.base import Base
@@ -36,15 +44,16 @@ class Category(Base):
 
   #To prevent duplicate category name for one user
   __table_args__ = ( 
-    UniqueConstraint("name", "user_id", name="uq_category_name_user")
+    UniqueConstraint("name", "user_id", name="uq_category_name_user"),
   )
 
   id: Mapped[int] = mapped_column(primary_key=True)
   name: Mapped[str] = mapped_column()
   type: Mapped[TransactionType] = mapped_column(default=TransactionType.EXPENSE)
+
   user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
 
-class Transactions(Base):
+class Transaction(Base):
   __tablename__ = "transactions"
 
   id: Mapped[int] = mapped_column(primary_key=True)
@@ -68,9 +77,9 @@ class Budget(Base):
   )
 
   id: Mapped[int] = mapped_column(primary_key=True)
-  amount: Mapped[int]
+  amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
   month: Mapped[int]
   year: Mapped[int]
 
   user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-  category_id: Mapped[int] = mapped_column(ForeignKey("category.id"), nullable=False)
+  category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"), nullable=False)
