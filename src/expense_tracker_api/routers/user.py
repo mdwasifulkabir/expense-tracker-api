@@ -21,3 +21,15 @@ def add_user(data: UserCreate, db: Session = Depends(get_db)):
     )
 
   return user
+
+@router.get("/", response_model=UserResponse)
+def get_user_by_id(id, db:Session = Depends(get_db)):
+  user = get_user_by_id(id, db)
+
+  if user is None:
+    raise HTTPException(
+      status_code=status.HTTP_404_NOT_FOUND,
+      detail="User not found"
+    )
+
+  return user
