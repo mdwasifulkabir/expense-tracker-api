@@ -1,19 +1,28 @@
 from expense_tracker_api.schemas.user import UserCreate, UserResponse
 from expense_tracker_api.models import User
+from expense_tracker_api.core.security import hash_password
 
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 
 def create_user(db: Session, data: UserCreate) -> User | None:
-  existing = db.scalar(select(User).where(User.username == data.username))
+  existing = db.scalar(
+    select(User).where(
+      or_(
+        User.username == data.username,
+        User.email == data.email
+      )
+    )
+  )
   if existing:
     return None
 
-  user = UserCreate(
+  user = User(
     username = data.username, 
     email = data.email, 
-    password = data.password
+    hashed_password = hash_password(data.password)
   )
+
   db.add(user)
   db.commit()
   db.refresh(user)
